@@ -216,7 +216,7 @@ class _HttpChannels extends StatelessWidget {
                 const SizedBox(width: 4),
                 InkWell(
                   key: const ValueKey('device_details.http_channels'),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   onTap: () async => await context.pushBottomSheet(() => _HttpChannelsSheet(channels: channels)),
                   child: Padding(
                     padding: const EdgeInsets.all(8),

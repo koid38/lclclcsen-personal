@@ -1,5 +1,4 @@
 import 'package:flutter/scheduler.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
@@ -13,8 +12,7 @@ final sleepProvider = StateProvider<bool>((ref) {
 /// If false, then animations are disabled.
 final animationProvider = ViewProvider<bool>((ref) {
   final sleeping = ref.watch(sleepProvider);
-  final enableAnimations = ref.watch(settingsProvider.select((s) => s.enableAnimations));
-  final animations = enableAnimations && !sleeping;
+  final animations = !sleeping; // personal fork: animations always on
 
   timeDilation = animations ? 1.0 : 0.00001;
   if (animations) {
@@ -31,6 +29,6 @@ void setDefaultRouteTransition() {
   if (checkPlatformIsDesktop()) {
     Routerino.transition = RouterinoTransition.cupertino;
   } else {
-    Routerino.transition = RouterinoTransition.material;
+    Routerino.transition = RouterinoTransition.cupertino;
   }
 }

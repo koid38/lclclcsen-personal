@@ -158,12 +158,8 @@ class PersistenceService {
     }
 
     // Locale configuration upon persistence initialisation to prevent unlocalised Alias generation
-    final persistedLocale = prefs.getString(_localeKey);
-    if (persistedLocale == null) {
-      await LocaleSettings.useDeviceLocale();
-    } else {
-      await LocaleSettings.setLocaleRaw(persistedLocale);
-    }
+    // personal fork: Russian only
+    await LocaleSettings.setLocale(AppLocale.ru);
 
     if (prefs.getString(_showToken) == null) {
       await prefs.setString(_showToken, const Uuid().v4());

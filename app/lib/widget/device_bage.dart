@@ -17,7 +17,7 @@ class DeviceBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Text(label, style: TextStyle(color: foregroundColor, fontSize: 12, fontWeight: FontWeight.w500)),
     );

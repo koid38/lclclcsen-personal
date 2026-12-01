@@ -33,7 +33,7 @@ class BigButton extends StatelessWidget {
           backgroundColor: filled ? colorScheme.primary : Theme.of(context).cardColor,
           foregroundColor: filled ? colorScheme.onPrimary : colorScheme.primary,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(10),
           ),
           padding: const EdgeInsets.only(left: 2, right: 2, top: 12, bottom: 10),
         ),

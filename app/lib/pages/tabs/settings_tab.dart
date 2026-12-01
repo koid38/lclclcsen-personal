@@ -8,7 +8,6 @@ import 'package:localsend_app/pages/settings/network_interfaces_page.dart';
 import 'package:localsend_app/pages/tabs/settings_tab_controller.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/provider/version_provider.dart';
 import 'package:localsend_app/util/alias_generator.dart';
 import 'package:localsend_app/util/device_type_ext.dart';
 import 'package:localsend_app/util/i18n.dart';
@@ -47,24 +46,23 @@ class SettingsTab extends StatelessWidget {
             _SettingsSection(
               title: t.settingsTab.general.title,
               children: [
-                _SettingsEntry(
-                  label: t.settingsTab.general.color,
-                  child: CustomDropdownButton<ColorMode>(
-                    value: vm.settings.colorMode == ColorMode.custom ? ColorMode.custom : ColorMode.localsend,
-                    items: vm.colorModes.map((colorMode) {
-                      return DropdownMenuItem(
-                        value: colorMode,
-                        alignment: Alignment.center,
-                        child: Text(colorMode.humanName, overflow: TextOverflow.ellipsis),
-                      );
-                    }).toList(),
-                    onChanged: (colorMode) => vm.onChangeColorMode(context, colorMode),
+                InkWell(
+                  onTap: () => vm.onChangeColorMode(context, ColorMode.custom),
+                  child: _SettingsEntry(
+                    label: t.settingsTab.general.color,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(CupertinoIcons.chevron_forward, size: 18, color: Theme.of(context).colorScheme.outline),
+                      ],
+                    ),
                   ),
-                ),
-                _ButtonEntry(
-                  label: t.settingsTab.general.language,
-                  buttonLabel: vm.settings.locale?.getLocaleName() ?? t.settingsTab.general.languageOptions.system,
-                  onTap: () => vm.onTapLanguage(context),
                 ),
                 if (checkPlatformIsDesktop()) ...[
                   _BooleanEntry(
@@ -135,13 +133,6 @@ class SettingsTab extends StatelessWidget {
                     ),
                   ],
                 ],
-                _BooleanEntry(
-                  label: t.settingsTab.general.animations,
-                  value: vm.settings.enableAnimations,
-                  onChanged: (b) async {
-                    await ref.notifier(settingsProvider).setEnableAnimations(b);
-                  },
-                ),
               ],
             ),
             _SettingsSection(
@@ -310,45 +301,11 @@ class SettingsTab extends StatelessWidget {
                     child: Text(t.settingsTab.network.needRestart, style: TextStyle(color: Theme.of(context).colorScheme.warning)),
                   ),
                 ),
-                _SettingsEntry(
-                  label: '${t.settingsTab.network.server}${vm.serverState == null ? ' (${t.general.offline})' : ''}',
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).inputDecorationTheme.fillColor,
-                      borderRadius: Theme.of(context).inputDecorationTheme.borderRadius,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        if (vm.serverState == null)
-                          Tooltip(
-                            message: t.general.start,
-                            child: TextButton(
-                              style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface, iconSize: 24),
-                              onPressed: () => vm.onTapStartServer(context),
-                              child: const Icon(Icons.play_arrow),
-                            ),
-                          )
-                        else
-                          Tooltip(
-                            message: t.general.restart,
-                            child: TextButton(
-                              style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface, iconSize: 24),
-                              onPressed: () => vm.onTapRestartServer(context),
-                              child: const Icon(Icons.refresh),
-                            ),
-                          ),
-                        Tooltip(
-                          message: t.general.stop,
-                          child: TextButton(
-                            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface, iconSize: 24),
-                            onPressed: vm.serverState == null ? null : vm.onTapStopServer,
-                            child: const Icon(Icons.stop),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                _ServerEntry(
+                  running: vm.serverState != null,
+                  onStart: () => vm.onTapStartServer(context),
+                  onRestart: () => vm.onTapRestartServer(context),
+                  onStop: vm.onTapStopServer,
                 ),
                 _SettingsEntry(
                   label: t.settingsTab.network.alias,
@@ -528,16 +485,6 @@ class SettingsTab extends StatelessWidget {
                 ),
               ],
             ),
-            ref
-                .watch(versionProvider)
-                .maybeWhen(
-                  data: (version) => Text(
-                    'LocalSend ${version.combinedString}',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                  orElse: () => Container(),
-                ),
             const SizedBox(height: 40),
           ],
         );
@@ -585,6 +532,108 @@ class _SettingsEntry extends StatelessWidget {
               child: child,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Server status + start/restart/stop as two tinted buttons (personal fork).
+class _ServerEntry extends StatelessWidget {
+  final bool running;
+  final VoidCallback onStart;
+  final VoidCallback onRestart;
+  final VoidCallback onStop;
+
+  const _ServerEntry({required this.running, required this.onStart, required this.onRestart, required this.onStop});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = theme.colorScheme.primary;
+    final statusColor = running ? accent : theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(t.settingsTab.network.server, style: theme.textTheme.bodyLarge)),
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+              const SizedBox(width: 6),
+              Text(
+                running ? t.general.online : t.general.offline,
+                style: theme.textTheme.bodyMedium?.copyWith(color: statusColor, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _TintedButton(
+                  icon: running ? CupertinoIcons.arrow_clockwise : CupertinoIcons.play_fill,
+                  label: running ? t.general.restart : t.general.start,
+                  color: accent,
+                  onTap: running ? onRestart : onStart,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _TintedButton(
+                  icon: CupertinoIcons.stop_fill,
+                  label: t.general.stop,
+                  color: IosColors.red,
+                  onTap: running ? onStop : null,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TintedButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const _TintedButton({required this.icon, required this.label, required this.color, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final c = enabled ? color : Theme.of(context).colorScheme.onSurfaceVariant;
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: enabled ? 1 : 0.5,
+      child: Material(
+        color: c.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: 42,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: c),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: c, fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -669,7 +718,7 @@ class _SettingsSection extends StatelessWidget {
     this.padding = const EdgeInsets.only(bottom: 28),
   });
 
-  static bool _isRow(Widget w) => w is _SettingsEntry || w is _BooleanEntry || w is _ButtonEntry;
+  static bool _isRow(Widget w) => w is _SettingsEntry || w is _BooleanEntry || w is _ButtonEntry || w is _ServerEntry || w is InkWell;
 
   @override
   Widget build(BuildContext context) {
@@ -695,7 +744,7 @@ class _SettingsSection extends StatelessWidget {
           ),
           Material(
             color: theme.cardColor,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             clipBehavior: Clip.antiAlias,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

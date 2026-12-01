@@ -7,7 +7,6 @@ import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/pages/device_details_page.dart';
 import 'package:localsend_app/pages/selected_files_page.dart';
 import 'package:localsend_app/pages/tabs/send_tab_vm.dart';
-import 'package:localsend_app/pages/troubleshoot_page.dart';
 import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
@@ -37,7 +36,7 @@ import 'package:localsend_isolates/util/file_size_helper.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 
-const _horizontalPadding = 15.0;
+const _horizontalPadding = 16.0;
 final pickerOptions = FilePickerOption.getOptionsForPlatform();
 
 class SendTab extends StatelessWidget {
@@ -49,33 +48,47 @@ class SendTab extends StatelessWidget {
       provider: (ref) => sendTabVmProvider,
       init: (context) async => context.global.dispatchAsync(SendTabInitAction(context)), // ignore: discarded_futures
       builder: (context, vm) {
-        final sizingInformation = SizingInformation(MediaQuery.sizeOf(context).width);
-        final buttonWidth = sizingInformation.isDesktop ? BigButton.desktopWidth : BigButton.mobileWidth;
         final ref = context.ref;
         return ResponsiveListView(
           padding: const EdgeInsets.only(top: 12),
           children: [
-            IosLargeTitle(t.sendTab.title),
+            Padding(padding: const EdgeInsets.only(left: 16), child: IosLargeTitle(t.sendTab.title)),
             if (vm.selectedFiles.isEmpty) ...[
-              IosSectionHeader(t.sendTab.selection.title),
-              ResponsiveWrapView(
-                outerHorizontalPadding: 15,
-                outerVerticalPadding: 10,
-                childPadding: 10,
-                minChildWidth: buttonWidth,
-                children: pickerOptions.map((option) {
-                  return BigButton(
-                    icon: option.icon,
-                    label: option.label,
-                    filled: false,
-                    onTap: () async => ref.global.dispatchAsync(
-                      PickFileAction(
-                        option: option,
-                        context: context,
+              Padding(padding: const EdgeInsets.only(left: 16), child: IosSectionHeader(t.sendTab.selection.title)),
+              // personal fork: fixed grid, 3 buttons per row
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding, vertical: 4),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < pickerOptions.length; i += 3)
+                      Padding(
+                        padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                        child: Row(
+                          children: [
+                            for (var j = i; j < i + 3; j++) ...[
+                              if (j > i) const SizedBox(width: 10),
+                              Expanded(
+                                child: j < pickerOptions.length
+                                    ? BigButton(
+                                        icon: pickerOptions[j].icon,
+                                        label: pickerOptions[j].label,
+                                        filled: false,
+                                        width: double.infinity,
+                                        onTap: () async => ref.global.dispatchAsync(
+                                          PickFileAction(
+                                            option: pickerOptions[j],
+                                            context: context,
+                                          ),
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                  ],
+                ),
               ),
             ] else ...[
               Card(
@@ -163,12 +176,15 @@ class SendTab extends StatelessWidget {
                 ),
               ),
             ],
-            Row(
+            Padding(
+              padding: const EdgeInsets.only(top: 16, bottom: 4),
+              child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const SizedBox(width: _horizontalPadding),
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 16, bottom: 4, left: 1),
+                    padding: const EdgeInsets.only(left: 16),
                     child: Text(
                       t.sendTab.nearbyDevices.toUpperCase(),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
@@ -197,6 +213,7 @@ class SendTab extends StatelessWidget {
                   onSelect: (mode) async => vm.onTapSendMode(context, mode),
                 ),
               ],
+            ),
             ),
             if (vm.nearbyDevices.isEmpty)
               const Padding(
@@ -229,15 +246,6 @@ class SendTab extends StatelessWidget {
                 ),
               );
             }),
-            const SizedBox(height: 10),
-            Center(
-              child: TextButton(
-                onPressed: () async {
-                  await context.push(() => const TroubleshootPage());
-                },
-                child: Text(t.troubleshootPage.title),
-              ),
-            ),
             const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),

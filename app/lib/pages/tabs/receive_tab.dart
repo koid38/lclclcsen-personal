@@ -34,10 +34,21 @@ class ReceiveTab extends StatelessWidget {
       children: [
         IosLargeTitle(
           t.receiveTab.title,
-          trailing: IconButton(
-            tooltip: t.receiveHistoryPage.title,
-            icon: const Icon(CupertinoIcons.clock, size: 26),
-            onPressed: () async => context.push(() => const ReceiveHistoryPage()),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IosHeaderButton(
+                icon: CupertinoIcons.link,
+                tooltip: t.receiveTab.link,
+                onPressed: () async => context.global.dispatchAsync(NavigateAction.push(const WebSharePage())),
+              ),
+              const SizedBox(width: 8),
+              IosHeaderButton(
+                icon: CupertinoIcons.clock,
+                tooltip: t.receiveHistoryPage.title,
+                onPressed: () async => context.push(() => const ReceiveHistoryPage()),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 18),
@@ -57,8 +68,8 @@ class ReceiveTab extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: (online ? IosColors.green : theme.colorScheme.onSurfaceVariant).withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(999),
+              color: (online ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant).withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -66,7 +77,7 @@ class ReceiveTab extends StatelessWidget {
                 Container(
                   width: 7,
                   height: 7,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: online ? IosColors.green : theme.colorScheme.onSurfaceVariant),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: online ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(width: 7),
                 Text(
@@ -74,31 +85,12 @@ class ReceiveTab extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: online ? const Color(0xFF248A3D) : theme.colorScheme.onSurfaceVariant,
+                    color: online ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 40),
-        IosGroup(
-          children: [
-            InkWell(
-              onTap: () async => context.global.dispatchAsync(NavigateAction.push(const WebSharePage())),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                child: Row(
-                  children: [
-                    Icon(CupertinoIcons.link, color: theme.colorScheme.primary, size: 22),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(t.receiveTab.link, style: theme.textTheme.bodyLarge)),
-                    Icon(CupertinoIcons.chevron_forward, size: 18, color: theme.colorScheme.outline),
-                  ],
-                ),
-              ),
-            ),
-          ],
         ),
       ],
     );

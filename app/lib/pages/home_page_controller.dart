@@ -36,7 +36,7 @@ class ChangeTabAction extends ReduxAction<HomePageController, HomePageVm> {
 
   @override
   HomePageVm reduce() {
-    state.controller.jumpToPage(tab.index);
+    // personal fork: tabs are a cross-fading stack, no PageView anymore
     return HomePageVm(
       controller: state.controller,
       currentTab: tab,

@@ -38,7 +38,7 @@ class IosColors {
 
 const iosFontFamily = 'Geist';
 
-const _radius = 12.0;
+const _radius = 10.0;
 final _borderRadius = BorderRadius.circular(_radius);
 
 ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
@@ -121,7 +121,7 @@ ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness
       backgroundColor: dark ? const Color(0xFF2C2C2E) : const Color(0xFFF7F7F9),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       titleTextStyle: textTheme.titleMedium?.copyWith(fontSize: 17, color: colorScheme.onSurface),
       contentTextStyle: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface),
     ),
@@ -130,7 +130,7 @@ ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       dragHandleColor: colorScheme.outline,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10))),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: dark ? const Color(0xFF2C2C2E) : Colors.white,
@@ -251,7 +251,7 @@ ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness
       foregroundColor: Colors.white,
       elevation: 0,
       highlightElevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
@@ -259,7 +259,7 @@ ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness
         selectedBackgroundColor: cell,
         selectedForegroundColor: colorScheme.onSurface,
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     ),
   );

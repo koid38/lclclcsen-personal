@@ -142,15 +142,16 @@ class _HomePageState extends State<HomePage> with Refena {
                     left: sizingInformation.isMobile,
                     child: Stack(
                       children: [
-                        PageView(
-                          controller: vm.controller,
-                          physics: const NeverScrollableScrollPhysics(),
-                          children: const [
-                            ReceiveTab(),
-                            SendTab(),
-                            SettingsTab(),
-                          ],
-                        ),
+                        for (final tab in HomeTab.values)
+                          _TabFade(
+                            key: ValueKey(tab),
+                            active: vm.currentTab == tab,
+                            child: switch (tab) {
+                              HomeTab.receive => const ReceiveTab(),
+                              HomeTab.send => const SendTab(),
+                              HomeTab.settings => const SettingsTab(),
+                            },
+                          ),
                         if (_dragAndDropIndicator)
                           Container(
                             width: double.infinity,
@@ -173,11 +174,17 @@ class _HomePageState extends State<HomePage> with Refena {
               ],
             ),
             bottomNavigationBar: sizingInformation.isMobile
-                ? CupertinoTabBar(
+                ? CupertinoTheme(
+                    data: CupertinoTheme.of(context).copyWith(
+                      textTheme: CupertinoTheme.of(context).textTheme.copyWith(
+                        tabLabelTextStyle: const TextStyle(fontFamily: iosFontFamily, fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: -0.1),
+                      ),
+                    ),
+                    child: CupertinoTabBar(
                     currentIndex: vm.currentTab.index,
                     onTap: (index) => vm.changeTab(HomeTab.values[index]),
-                    height: 54,
-                    iconSize: 26,
+                    height: 56,
+                    iconSize: 27,
                     activeColor: Theme.of(context).colorScheme.primary,
                     inactiveColor: Theme.of(context).colorScheme.onSurfaceVariant,
                     backgroundColor: const Color(0xF0F9F9F9),
@@ -189,10 +196,42 @@ class _HomePageState extends State<HomePage> with Refena {
                         label: tab.label,
                       );
                     }).toList(),
+                  ),
                   )
                 : null,
           );
         },
+      ),
+    );
+  }
+}
+
+/// Cross-fade + slight rise between tabs, keeps every tab alive (personal fork).
+class _TabFade extends StatelessWidget {
+  final bool active;
+  final Widget child;
+
+  const _TabFade({required this.active, required this.child, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: IgnorePointer(
+        ignoring: !active,
+        child: ExcludeSemantics(
+          excluding: !active,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            opacity: active ? 1 : 0,
+            child: AnimatedSlide(
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+              offset: active ? Offset.zero : const Offset(0, 0.015),
+              child: TickerMode(enabled: active, child: child),
+            ),
+          ),
+        ),
       ),
     );
   }
