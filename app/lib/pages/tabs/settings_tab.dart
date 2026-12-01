@@ -96,42 +96,6 @@ class SettingsTab extends StatelessWidget {
                       },
                     ),
                   ],
-                  if (checkPlatformIsDesktop()) ...[
-                    _BooleanEntry(
-                      label: t.settingsTab.general.launchAtStartup,
-                      value: vm.autoStart,
-                      onChanged: (_) => vm.onToggleAutoStart(context),
-                    ),
-                    Visibility(
-                      visible: vm.autoStart,
-                      maintainAnimation: true,
-                      maintainState: true,
-                      child: AnimatedOpacity(
-                        opacity: vm.autoStart ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 500),
-                        child: _BooleanEntry(
-                          label: t.settingsTab.general.launchMinimized,
-                          value: vm.autoStartLaunchHidden,
-                          onChanged: (_) => vm.onToggleAutoStartLaunchHidden(context),
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (vm.advanced && checkPlatform([TargetPlatform.windows])) ...[
-                    _BooleanEntry(
-                      label: t.settingsTab.general.showInContextMenu,
-                      value: vm.showInContextMenu,
-                      onChanged: (_) => vm.onToggleShowInContextMenu(context),
-                    ),
-                  ],
-                  if (vm.advanced && checkPlatform([TargetPlatform.linux])) ...[
-                    _BooleanEntry(
-                      label: t.settingsTab.general.softwareRendering,
-                      description: t.settingsTab.general.softwareRenderingDescription,
-                      value: vm.softwareRendering,
-                      onChanged: (_) => vm.onToggleSoftwareRendering(context),
-                    ),
-                  ],
                 ],
               ],
             ),
