@@ -1,5 +1,6 @@
 import 'package:device_apps/device_apps.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/widget/oneplus_switch.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/provider/apk_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
@@ -172,17 +173,13 @@ class _ApkPickerPageState extends State<ApkPickerPage> with Refena {
                     children: [
                       const Text('Select Multiple Apps'),
                       const SizedBox(width: 5),
-                      Switch(
+                      OnePlusSwitch(
                         value: apkParams.selectMultipleApps,
                         onChanged: (bool newValue) {
                           setState(() {
-                            apkParams.selectMultipleApps = !apkParams.selectMultipleApps;
+                            apkParams.selectMultipleApps = newValue;
                           });
                         },
-                        activeTrackColor: Theme.of(context).colorScheme.primary,
-                        activeThumbColor: Theme.of(context).colorScheme.onPrimary,
-                        inactiveThumbColor: Theme.of(context).colorScheme.outline,
-                        inactiveTrackColor: Theme.of(context).colorScheme.surface,
                       ),
                     ],
                   ),

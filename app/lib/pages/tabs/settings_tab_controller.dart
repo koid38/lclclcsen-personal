@@ -71,7 +71,7 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
       settings: _settingsService.state,
       serverState: _serverService.state,
       deviceInfo: _initialDeviceInfo,
-      colorModes: _supportsDynamicColors ? ColorMode.values : ColorMode.values.where((e) => e != ColorMode.system).toList(),
+      colorModes: const [ColorMode.localsend, ColorMode.custom],
       autoStart: false,
       autoStartLaunchHidden: false,
       showInContextMenu: false,

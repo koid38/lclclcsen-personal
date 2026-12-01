@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
@@ -22,6 +23,7 @@ import 'package:localsend_app/widget/custom_icon_button.dart';
 import 'package:localsend_app/widget/dialogs/add_file_dialog.dart';
 import 'package:localsend_app/widget/dialogs/send_mode_help_dialog.dart';
 import 'package:localsend_app/widget/file_thumbnail.dart';
+import 'package:localsend_app/widget/ios_large_title.dart';
 import 'package:localsend_app/widget/list_tile/device_list_tile.dart';
 import 'package:localsend_app/widget/list_tile/device_placeholder_list_tile.dart';
 import 'package:localsend_app/widget/opacity_slideshow.dart';
@@ -51,17 +53,11 @@ class SendTab extends StatelessWidget {
         final buttonWidth = sizingInformation.isDesktop ? BigButton.desktopWidth : BigButton.mobileWidth;
         final ref = context.ref;
         return ResponsiveListView(
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.only(top: 12),
           children: [
-            const SizedBox(height: 20),
+            IosLargeTitle(t.sendTab.title),
             if (vm.selectedFiles.isEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-                child: Text(
-                  t.sendTab.selection.title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
+              IosSectionHeader(t.sendTab.selection.title),
               ResponsiveWrapView(
                 outerHorizontalPadding: 15,
                 outerVerticalPadding: 10,
@@ -98,7 +94,7 @@ class SendTab extends StatelessWidget {
                           const Spacer(),
                           CustomIconButton(
                             onPressed: () => ref.redux(selectedSendingFilesProvider).dispatch(ClearSelectionAction()),
-                            child: Icon(Icons.close, color: Theme.of(context).colorScheme.secondary),
+                            child: Icon(CupertinoIcons.xmark_circle_fill, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                           const SizedBox(width: 5),
                         ],
@@ -156,7 +152,7 @@ class SendTab extends StatelessWidget {
                                 options: pickerOptions,
                               );
                             },
-                            icon: const Icon(Icons.add),
+                            icon: const Icon(CupertinoIcons.add),
                             label: Text(t.general.add),
                           ),
                           const SizedBox(width: 15),
@@ -172,8 +168,11 @@ class SendTab extends StatelessWidget {
                 const SizedBox(width: _horizontalPadding),
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(t.sendTab.nearbyDevices, style: Theme.of(context).textTheme.titleMedium),
+                    padding: const EdgeInsets.only(top: 16, bottom: 4, left: 1),
+                    child: Text(
+                      t.sendTab.nearbyDevices.toUpperCase(),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -184,14 +183,14 @@ class SendTab extends StatelessWidget {
                   message: t.sendTab.manualSending,
                   child: CustomIconButton(
                     onPressed: () async => vm.onTapAddress(context),
-                    child: const Icon(Icons.ads_click),
+                    child: const Icon(CupertinoIcons.number),
                   ),
                 ),
                 Tooltip(
                   message: t.dialogs.favoriteDialog.title,
                   child: CustomIconButton(
                     onPressed: () async => await vm.onTapFavorite(context),
-                    child: const Icon(Icons.favorite),
+                    child: const Icon(CupertinoIcons.heart),
                   ),
                 ),
                 _SendModeButton(
@@ -297,7 +296,7 @@ class _CircularPopupButton<T> extends StatelessWidget {
         type: MaterialType.transparency,
         child: DividerTheme(
           data: DividerThemeData(
-            color: Theme.of(context).brightness == Brightness.light ? Colors.teal.shade100 : Colors.grey.shade700,
+            color: Theme.of(context).colorScheme.outlineVariant,
           ),
           child: PopupMenuButton(
             offset: const Offset(0, 40),
@@ -340,7 +339,7 @@ class _ScanButton extends StatelessWidget {
               context.redux(nearbyDevicesProvider).dispatch(ClearFoundDevicesAction());
               await context.global.dispatchAsync(StartSmartScan());
             },
-            child: Icon(Icons.sync, color: iconColor),
+            child: Icon(CupertinoIcons.arrow_2_circlepath, color: iconColor),
           ),
         ),
       );
@@ -376,7 +375,7 @@ class _ScanButton extends StatelessWidget {
         reverse: true,
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Icon(Icons.sync, color: iconColor),
+          child: Icon(CupertinoIcons.arrow_2_circlepath, color: iconColor),
         ),
       ),
     );
@@ -396,7 +395,7 @@ class _RotatingSyncIcon extends StatelessWidget {
       duration: const Duration(seconds: 2),
       spinning: scanningIps.contains(ip),
       reverse: true,
-      child: const Icon(Icons.sync),
+      child: const Icon(CupertinoIcons.arrow_2_circlepath),
     );
   }
 }

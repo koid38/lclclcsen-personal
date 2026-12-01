@@ -13,7 +13,6 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <uses-permission android:name="android.permission.BIND_QUICK_SETTINGS_TILE" tools:targetApi="24" />
 
     <!-- Android 17+ blocks local network traffic without this runtime permission. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
@@ -74,19 +73,6 @@
 
         </activity>
 
-        <!-- Quick tile to launch the app -->
-        <service
-            android:name=".QuickTileService"
-            android:icon="@mipmap/ic_launcher_quicktile_foreground"
-            android:label="LocalSend"
-            android:process=":quick_tile_service"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true"
-            tools:targetApi="24">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE"/>
-            </intent-filter>
-        </service>
 
         <!-- Foreground service showing the receive progress.
              Warning: the name is defined by flutter_foreground_task and must not be changed. -->

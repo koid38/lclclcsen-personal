@@ -1,6 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/state/server/server_state.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/receive_history_page.dart';
@@ -9,240 +10,168 @@ import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/util/ip_helper.dart';
-import 'package:localsend_app/widget/animations/initial_fade_transition.dart';
-import 'package:localsend_app/widget/column_list_view.dart';
-import 'package:localsend_app/widget/custom_icon_button.dart';
-import 'package:localsend_app/widget/local_send_logo.dart';
+import 'package:localsend_app/widget/ios_large_title.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
-import 'package:localsend_app/widget/rotating_widget.dart';
-import 'package:localsend_isolates/util/sleep.dart';
 import 'package:refena_flutter/addons.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 
-class ReceiveTab extends StatefulWidget {
+/// Receive tab, iOS "AirDrop"-like layout (personal fork).
+class ReceiveTab extends StatelessWidget {
   const ReceiveTab();
-
-  @override
-  State<ReceiveTab> createState() => _ReceiveTabState();
-}
-
-class _ReceiveTabState extends State<ReceiveTab> {
-  /// Whether the advanced network info is shown
-  bool _showAdvanced = false;
-
-  /// Whether the history button is shown
-  /// This extra boolean is needed to delay the animation
-  bool _showHistoryButton = true;
-
-  Future<void> _toggleAdvanced() async {
-    if (_showAdvanced) {
-      setState(() => _showAdvanced = false);
-      await sleepAsync(200);
-      if (mounted) {
-        setState(() => _showHistoryButton = true);
-      }
-    } else {
-      setState(() {
-        _showAdvanced = true;
-        _showHistoryButton = false;
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final alias = context.watch(settingsProvider.select((s) => s.alias));
     final serverState = context.watch(serverProvider);
     final localIps = context.watch(localIpProvider.select((s) => s.localIps));
+    final theme = Theme.of(context);
+    final online = serverState != null;
 
-    return Stack(
+
+    return ResponsiveListView(
+      padding: const EdgeInsets.only(top: 12, left: 16, right: 16, bottom: 30),
       children: [
+        IosLargeTitle(
+          t.receiveTab.title,
+          trailing: IconButton(
+            tooltip: t.receiveHistoryPage.title,
+            icon: const Icon(CupertinoIcons.clock, size: 26),
+            onPressed: () async => context.push(() => const ReceiveHistoryPage()),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Center(child: _RadarAvatar(active: online)),
+        const SizedBox(height: 18),
         Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: ResponsiveListView.defaultMaxWidth),
-            child: Padding(
-              padding: const EdgeInsets.all(30),
-              child: ColumnListView(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        InitialFadeTransition(
-                          duration: const Duration(milliseconds: 300),
-                          delay: const Duration(milliseconds: 200),
-                          child: Consumer(
-                            builder: (context, ref) {
-                              final animations = ref.watch(animationProvider);
-                              final activeTab = ref.watch(homePageControllerProvider.select((state) => state.currentTab));
-                              return RotatingWidget(
-                                duration: const Duration(seconds: 15),
-                                spinning: serverState != null && animations && activeTab == HomeTab.receive,
-                                child: const LocalSendLogo(withText: false),
-                              );
-                            },
-                          ),
-                        ),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(serverState?.alias ?? alias, style: const TextStyle(fontSize: 48)),
-                        ),
-                        InitialFadeTransition(
-                          duration: const Duration(milliseconds: 300),
-                          delay: const Duration(milliseconds: 500),
-                          child: Text(
-                            serverState == null ? t.general.offline : localIps.map((ip) => '#${ip.visualId}').toSet().join(' '),
-                            style: const TextStyle(fontSize: 24),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Center(
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          await context.global.dispatchAsync(NavigateAction.push(const WebSharePage()));
-                        },
-                        icon: Icon(Icons.language),
-                        label: Text(t.receiveTab.link),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                ],
-              ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              serverState?.alias ?? alias,
+              style: theme.textTheme.headlineSmall?.copyWith(fontSize: 28, letterSpacing: -0.5),
             ),
           ),
         ),
-        _InfoBox(
-          serverState: serverState,
-          localIps: localIps,
-          showAdvanced: _showAdvanced,
+        const SizedBox(height: 8),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: (online ? IosColors.green : theme.colorScheme.onSurfaceVariant).withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: online ? IosColors.green : theme.colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  online && localIps.isNotEmpty ? '${t.general.online} · ${localIps.first}' : (online ? t.general.online : t.general.offline),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: online ? const Color(0xFF248A3D) : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        _CornerButtons(
-          showAdvanced: _showAdvanced,
-          showHistoryButton: _showHistoryButton,
-          toggleAdvanced: _toggleAdvanced,
+        const SizedBox(height: 40),
+        IosGroup(
+          children: [
+            InkWell(
+              onTap: () async => context.global.dispatchAsync(NavigateAction.push(const WebSharePage())),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                child: Row(
+                  children: [
+                    Icon(CupertinoIcons.link, color: theme.colorScheme.primary, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(t.receiveTab.link, style: theme.textTheme.bodyLarge)),
+                    Icon(CupertinoIcons.chevron_forward, size: 18, color: theme.colorScheme.outline),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 }
 
-class _CornerButtons extends StatelessWidget {
-  final bool showAdvanced;
-  final bool showHistoryButton;
-  final Future<void> Function() toggleAdvanced;
+/// Device icon with softly pulsing rings while the server is running.
+class _RadarAvatar extends StatefulWidget {
+  final bool active;
 
-  const _CornerButtons({
-    required this.showAdvanced,
-    required this.showHistoryButton,
-    required this.toggleAdvanced,
-  });
+  const _RadarAvatar({required this.active});
 
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topRight,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            if (!showAdvanced)
-              AnimatedOpacity(
-                opacity: showHistoryButton ? 1 : 0,
-                duration: const Duration(milliseconds: 200),
-                child: CustomIconButton(
-                  onPressed: () async {
-                    await context.push(() => const ReceiveHistoryPage());
-                  },
-                  child: const Icon(Icons.history),
-                ),
-              ),
-            CustomIconButton(
-              key: const ValueKey('info-btn'),
-              onPressed: toggleAdvanced,
-              child: const Icon(Icons.info),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  State<_RadarAvatar> createState() => _RadarAvatarState();
 }
 
-class _InfoBox extends StatelessWidget {
-  final ServerState? serverState;
-  final List<String> localIps;
-  final bool showAdvanced;
+class _RadarAvatarState extends State<_RadarAvatar> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
 
-  const _InfoBox({
-    required this.serverState,
-    required this.localIps,
-    required this.showAdvanced,
-  });
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedCrossFade(
-      crossFadeState: showAdvanced ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-      duration: const Duration(milliseconds: 200),
-      firstChild: Container(),
-      secondChild: Align(
-        alignment: Alignment.topRight,
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(15),
-              child: Table(
-                columnWidths: const {
-                  0: IntrinsicColumnWidth(),
-                  1: IntrinsicColumnWidth(),
-                  2: IntrinsicColumnWidth(),
-                },
-                children: [
-                  TableRow(
-                    children: [
-                      Text(t.receiveTab.infoBox.alias),
-                      const SizedBox(width: 10),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 30),
-                        child: SelectableText(serverState?.alias ?? '-'),
-                      ),
-                    ],
+    final primary = Theme.of(context).colorScheme.primary;
+    final animations = context.watch(animationProvider);
+    final visible = context.watch(homePageControllerProvider.select((s) => s.currentTab)) == HomeTab.receive;
+    final run = widget.active && animations && visible;
+    if (run && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!run && _controller.isAnimating) {
+      _controller.stop();
+    }
+
+    const size = 168.0;
+    const core = 92.0;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              if (run)
+                for (final offset in const [0.0, 0.5])
+                  Builder(
+                    builder: (context) {
+                      final p = (_controller.value + offset) % 1.0;
+                      final d = core + (size - core) * p;
+                      return Container(
+                        width: d,
+                        height: d,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: primary.withValues(alpha: 0.18 * (1 - p))),
+                      );
+                    },
                   ),
-                  TableRow(
-                    children: [
-                      Text(t.receiveTab.infoBox.ip),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (localIps.isEmpty) Text(t.general.unknown),
-                          ...localIps.map((ip) => SelectableText(ip)),
-                        ],
-                      ),
-                    ],
-                  ),
-                  TableRow(
-                    children: [
-                      Text(t.receiveTab.infoBox.port),
-                      const SizedBox(width: 10),
-                      SelectableText(serverState?.port.toString() ?? '-'),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+              child!,
+            ],
+          );
+        },
+        child: Container(
+          width: core,
+          height: core,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: widget.active ? primary : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
+          child: const Icon(CupertinoIcons.antenna_radiowaves_left_right, color: Colors.white, size: 42),
         ),
       ),
     );

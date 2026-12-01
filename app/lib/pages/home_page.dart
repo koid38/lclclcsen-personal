@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
 import 'package:localsend_app/config/theme.dart';
@@ -15,14 +16,15 @@ import 'package:localsend_app/widget/responsive_builder.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 enum HomeTab {
-  receive(Icons.wifi),
-  send(Icons.send),
-  settings(Icons.settings)
+  receive(CupertinoIcons.arrow_down_circle, CupertinoIcons.arrow_down_circle_fill),
+  send(CupertinoIcons.paperplane, CupertinoIcons.paperplane_fill),
+  settings(CupertinoIcons.gear_alt, CupertinoIcons.gear_alt_fill)
   ;
 
-  const HomeTab(this.icon);
+  const HomeTab(this.icon, this.activeIcon);
 
   final IconData icon;
+  final IconData activeIcon;
 
   String get label {
     switch (this) {
@@ -130,6 +132,7 @@ class _HomePageState extends State<HomePage> with Refena {
                     destinations: HomeTab.values.map((tab) {
                       return NavigationRailDestination(
                         icon: Icon(tab.icon),
+                        selectedIcon: Icon(tab.activeIcon),
                         label: Text(tab.label),
                       );
                     }).toList(),
@@ -170,11 +173,21 @@ class _HomePageState extends State<HomePage> with Refena {
               ],
             ),
             bottomNavigationBar: sizingInformation.isMobile
-                ? NavigationBar(
-                    selectedIndex: vm.currentTab.index,
-                    onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
-                    destinations: HomeTab.values.map((tab) {
-                      return NavigationDestination(icon: Icon(tab.icon), label: tab.label);
+                ? CupertinoTabBar(
+                    currentIndex: vm.currentTab.index,
+                    onTap: (index) => vm.changeTab(HomeTab.values[index]),
+                    height: 54,
+                    iconSize: 26,
+                    activeColor: Theme.of(context).colorScheme.primary,
+                    inactiveColor: Theme.of(context).colorScheme.onSurfaceVariant,
+                    backgroundColor: const Color(0xF0F9F9F9),
+                    border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 0.5)),
+                    items: HomeTab.values.map((tab) {
+                      return BottomNavigationBarItem(
+                        icon: Padding(padding: const EdgeInsets.only(top: 4), child: Icon(tab.icon)),
+                        activeIcon: Padding(padding: const EdgeInsets.only(top: 4), child: Icon(tab.activeIcon)),
+                        label: tab.label,
+                      );
                     }).toList(),
                   )
                 : null,

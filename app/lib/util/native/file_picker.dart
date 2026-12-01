@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localsend_app/config/theme.dart';
@@ -35,12 +36,12 @@ final _logger = Logger('FilePickerHelper');
 final _uriContent = UriContent();
 
 enum FilePickerOption {
-  file(Icons.description),
-  folder(Icons.folder),
-  media(Icons.image),
-  text(Icons.subject),
-  app(Icons.apps),
-  clipboard(Icons.paste)
+  file(CupertinoIcons.doc),
+  folder(CupertinoIcons.folder),
+  media(CupertinoIcons.photo_on_rectangle),
+  text(CupertinoIcons.text_alignleft),
+  app(CupertinoIcons.square_grid_2x2),
+  clipboard(CupertinoIcons.doc_on_clipboard)
   ;
 
   const FilePickerOption(this.icon);
